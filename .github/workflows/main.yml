@@ -1,0 +1,45 @@
+name: AnyDesk Linux
+
+on:
+  workflow_dispatch: # Permite iniciar manualmente na aba Actions
+
+jobs:
+  iniciar-anydesk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Instalar ambiente gráfico e AnyDesk
+        run: |
+          sudo apt update
+          sudo apt install -y xfce4 xfce4-goodies xvfb wget gnupg2
+          
+          # Adicionar repositório oficial do AnyDesk
+          wget -qO - https://anydesk.com | sudo apt-key add -
+          echo "deb http://anydesk.com all main" | sudo tee /etc/apt/sources.list.d/anydesk-stable.list
+          sudo apt update
+          sudo apt install -y anydesk
+
+      - name: Iniciar AnyDesk e pegar o ID
+        run: |
+          # Inicia uma tela virtual em segundo plano
+          export DISPLAY=:1
+          Xvfb :1 -screen 0 1280x720x24 &
+          sleep 3
+          startxfce4 &
+          sleep 5
+
+          # Define a senha de acesso não supervisionado (troque 'SuaSenha123' se quiser)
+          echo "SuaSenha123" | sudo anydesk --set-password
+
+          # Inicia o AnyDesk e aguarda gerar o ID
+          anydesk &
+          sleep 10
+
+          echo "=========================================="
+          echo "SEU ID DO ANYDESK É:"
+          anydesk --get-id
+          echo "SENHA: SuaSenha123"
+          echo "=========================================="
+
+      - name: Manter máquina ativa por 1 hora
+        run: sleep 3600
